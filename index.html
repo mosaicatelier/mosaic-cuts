@@ -73,6 +73,17 @@
         border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:6px 12px;
         white-space:nowrap;font-weight:600}
   .tool-switch:hover{color:var(--ink);border-color:var(--accent)}
+  .shop-card{display:flex;gap:16px 22px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+  .shop-text{flex:1 1 340px;min-width:0}
+  .shop-kicker{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+        color:var(--accent2);font-weight:700;margin-bottom:6px}
+  .shop-card h2{font-size:15.5px;margin:0 0 5px;letter-spacing:-.2px}
+  .shop-card p{margin:0;font-size:12.5px;line-height:1.65;color:var(--sub)}
+  .shop-card p.en{font-size:12px;margin-top:5px;opacity:.9}
+  .shop-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .shop-actions .btn{display:inline-block;text-decoration:none;padding:10px 15px;font-size:13.5px}
+  .shop-actions .btn:hover{filter:brightness(1.07)}
+  .shop-actions .btn.ghost:hover{border-color:var(--accent);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -117,6 +128,19 @@
       <div class="note">저장은 이 기기에만 돼요. 입력한 글은 서버로 보내지 않아요. 방문 통계만 Google Analytics로 집계돼요. · <a href="https://payhip.com/MosaicAtelier" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none">Mosaic Atelier 디지털 스토어 →</a></div>
     </section>
   </div>
+
+  <section class="card shop-card" aria-labelledby="shop-title">
+    <div class="shop-text">
+      <span class="shop-kicker">Mosaic Atelier · 2027</span>
+      <h2 id="shop-title">잘라 둔 글, 이어서 정리하고 싶으시다면</h2>
+      <p>플래너·저널·디지털 템플릿을 모아 둔 곳이에요. 색을 골라 만든 노트와 스티커도 있어요.</p>
+      <p class="en">Planning content or organising your year? Explore our 2027 planners, journals &amp; digital templates.</p>
+    </div>
+    <div class="shop-actions">
+      <a class="btn" href="https://payhip.com/MosaicAtelier" target="_blank" rel="noopener">페이힙 샵 보기 →</a>
+      <a class="btn ghost" href="https://mosaicatelierdigital.etsy.com" target="_blank" rel="noopener">엣시 샵 보기 →</a>
+    </div>
+  </section>
 </div>
 <div class="toast" id="toast"></div>
 
