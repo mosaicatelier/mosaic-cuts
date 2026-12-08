@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mood Colour Translator</title>
+<style>
+  :root {
+    --bg: #FAF8F4;
+    --surface: #FFFFFF;
+    --surface-soft: #F2EEE6;
+    --ink: #1E242B;
+    --ink-muted: #666E76;
+    --gold: #C8A96A;
+    --border: rgba(30, 36, 43, 0.11);
+    --shadow: 0 10px 28px rgba(30, 36, 43, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171C;
+      --surface: #1D2229;
+      --surface-soft: #262C35;
+      --ink: #F2EFE9;
+      --ink-muted: #A3ABB4;
+      --gold: #D6B778;
+      --border: rgba(242, 239, 233, 0.12);
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.5;
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 20px 18px calc(36px + env(safe-area-inset-bottom));
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+  }
+  .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+  .lang-toggle {
+    display: inline-flex;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px;
+  }
+  .lang-btn {
+    border: 0;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .lang-btn.active { background: var(--surface); color: var(--ink); }
+  h1 {
+    font-family: "Bodoni Moda", "Hahmlet", Georgia, serif;
+    font-size: clamp(26px, 6vw, 34px);
+    line-height: 1.15;
+    margin: 0 0 6px;
+  }
+  .sub { margin: 0 0 18px; color: var(--ink-muted); font-size: 14px; }
+  .tool-switch-row { display: flex; justify-content: flex-end; margin: -6px 0 14px; }
+  .tool-switch {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-decoration: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 999px;
+    padding: 6px 12px;
+    white-space: nowrap;
+  }
+  .tool-switch:hover { color: var(--gold); border-color: var(--gold); }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .input-row {
+    display: flex;
+    gap: 8px;
+  }
+  input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    border: 1.5px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 15px;
+    outline: none;
+  }
+  input[type="text"]:focus { border-color: var(--gold); background: var(--surface); }
+  .go-btn {
+    border: 0;
+    background: var(--ink);
+    color: var(--bg);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 0 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 12px;
+  }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--ink-muted);
+    font-size: 12.5px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .palette-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .palette-name {
+    font-family: "Bodoni Moda", "Hahmlet", Georgia, serif;
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .palette-mood { font-size: 12.5px; color: var(--ink-muted); }
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .swatch {
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+  }
+  .swatch-color {
+    height: 82px;
+    width: 100%;
+  }
+  .swatch-meta {
+    padding: 7px 6px;
+    text-align: center;
+  }
+  .swatch-hex {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    display: block;
+  }
+  .swatch-role {
+    font-size: 10px;
+    color: var(--ink-muted);
+    display: block;
+    margin-top: 2px;
+  }
+  .preview-box {
+    border-radius: 14px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .preview-kicker {
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .preview-head {
+    font-family: "Bodoni Moda", "Hahmlet", Georgia, serif;
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0 0 8px;
+  }
+  .preview-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .preview-pill {
+    font-size: 11.5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .dl-btn {
+    display: block;
+    width: 100%;
+    text-align: center;
+    text-decoration: none;
+    border: 1.5px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 11px 14px;
+    border-radius: 12px;
+  }
+  .req-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 6px;
+  }
+  .req-desc {
+    margin: 0 0 12px;
+    font-size: 13.5px;
+    color: var(--ink-muted);
+  }
+  .prod-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .prod-btn {
+    border: 1.5px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .prod-btn.active {
+    border-color: var(--gold);
+    background: var(--surface);
+  }
+  .summary-box {
+    width: 100%;
+    min-height: 92px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    line-height: 1.55;
+    resize: none;
+    margin-bottom: 10px;
+  }
+  .copy-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .copy-btn {
+    flex: 1;
+    border: 1.5px solid var(--gold);
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .copy-msg {
+    font-size: 12.5px;
+    color: var(--gold);
+    font-weight: 700;
+  }
+  .cta-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cta-primary {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    background: var(--gold);
+    color: #1E242B;
+    font-weight: 700;
+    font-size: 13.5px;
+    padding: 12px 10px;
+    border-radius: 12px;
+  }
+  .cta-secondary {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    background: var(--ink);
+    color: var(--bg);
+    font-weight: 700;
+    font-size: 13.5px;
+    padding: 12px 10px;
+    border-radius: 12px;
+  }
+  .cta-tertiary {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    background: var(--surface-soft);
+    color: var(--ink);
+    border: 1.5px solid var(--border);
+    font-weight: 700;
+    font-size: 13.5px;
+    padding: 11px 10px;
+    border-radius: 12px;
+  }
+  @media (max-width: 440px) {
+    .swatches { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+    .swatch-hex { font-size: 9.5px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand"><span class="brand-dot"></span><span>Mosaic Atelier</span></div>
+    <div class="lang-toggle">
+      <button type="button" class="lang-btn active" id="btn-en">EN</button>
+      <button type="button" class="lang-btn" id="btn-ko">한국어</button>
+    </div>
+  </div>
+
+  <div class="tool-switch-row"><a class="tool-switch" href="../">← ✂️ 모자이크 컷</a></div>
+
+  <h1 id="h-title">Mood Colour Translator</h1>
+  <p class="sub" id="h-sub">Type any feeling, season, or scene. Get a 5-colour palette—and request a custom digital product made in your exact colours.</p>
+
+  <div class="card">
+    <div class="input-row">
+      <input type="text" id="mood-input" placeholder="e.g. Lonely but warm autumn afternoon">
+      <button type="button" class="go-btn" id="btn-gen">Translate</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="card">
+    <div class="palette-title-row">
+      <h2 class="palette-name" id="pal-name">Warm Autumn Dusk</h2>
+      <span class="palette-mood" id="pal-mood"></span>
+    </div>
+    <div class="swatches" id="swatches"></div>
+    <div class="preview-box" id="preview-box">
+      <div class="preview-kicker" id="prev-kicker">LIVE TEMPLATE PREVIEW</div>
+      <div class="preview-head" id="prev-head">Your 2027 Workspace, Styled</div>
+      <div class="preview-pills" id="prev-pills"></div>
+    </div>
+    <a class="dl-btn" id="dl-png" download="mosaic-palette.png" href="#">Save Palette Card (PNG)</a>
+  </div>
+
+  <div class="card">
+    <h3 class="req-title" id="req-title">Want this palette as a real digital product?</h3>
+    <p class="req-desc" id="req-desc">Pick what you need and send the summary below. We’ll craft it in your colours and list it on Payhip or Etsy fast.</p>
+    <div class="prod-grid" id="prod-grid"></div>
+    <textarea class="summary-box" id="req-summary" readonly></textarea>
+    <div class="copy-row">
+      <button type="button" class="copy-btn" id="btn-copy">Copy Summary</button>
+      <span class="copy-msg" id="copy-msg"></span>
+    </div>
+    <div class="cta-row">
+      <a class="cta-primary" id="btn-ig" href="https://www.instagram.com/mosaicatelier_/">Send via Instagram DM</a>
+      <a class="cta-secondary" id="btn-shop" href="https://payhip.com/MosaicAtelier">Visit Payhip Shop</a>
+      <a class="cta-tertiary" id="btn-etsy" href="https://mosaicatelierdigital.etsy.com">Visit Etsy Shop</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "mosaic_color_translator_v1";
+const COPY = {
+  en: {
+    title: "Mood Colour Translator",
+    sub: "Type any feeling, season, or scene. Get a 5-colour palette—and request a custom digital product made in your exact colours.",
+    ph: "e.g. Lonely but warm autumn afternoon",
+    gen: "Translate",
+    prevKicker: "LIVE TEMPLATE PREVIEW",
+    prevHead: "Your Workspace, Styled",
+    dlBtn: "Save Palette Card (PNG)",
+    reqTitle: "Want this palette as a real digital product?",
+    reqDesc: "Pick what you need, tap Copy Request Summary, and paste it in a DM. We’ll craft it in your colours and list it on Payhip or Etsy.",
+    copyBtn: "Copy Request Summary",
+    copied: "Copied! Ready to paste",
+    copyFallback: "Selected! Tap Copy",
+    igBtn: "DM @mosaicatelier_",
+    shopBtn: "Visit Payhip Shop",
+    etsyBtn: "Visit Etsy Shop",
+    roles: ["Paper", "Card", "Primary", "Accent", "Ink"],
+    chips: [
+      "Lonely but warm autumn afternoon",
+      "Rainy midnight jazz bar",
+      "Desert gold at sunset",
+      "Quiet Kyoto morning matcha",
+      "Cyberpunk neon rain",
+      "Soft Nordic linen"
+    ],
+    prods: ["GoodNotes Planner", "Notion Workspace", "PPT Deck", "Sticker Pack", "Wallpapers"]
+  },
+  ko: {
+    title: "무드 색깔 번역기",
+    sub: "감정, 계절, 장면을 적으면 5색 팔레트로 번역해 드려요. 이 색으로 나만의 디지털 상품 제작도 요청할 수 있어요.",
+    ph: "예: 쓸쓸하지만 따뜻한 가을 오후",
+    gen: "번역하기",
+    prevKicker: "템플릿 적용 미리보기",
+    prevHead: "내 색감으로 만든 디지털 굿즈",
+    dlBtn: "팔레트 카드 저장 (PNG)",
+    reqTitle: "이 색감으로 맞춤 디지털 상품을 만들어 드릴까요?",
+    reqDesc: "원하는 품목을 고르고 아래 복사 버튼만 누른 뒤 DM에 붙여 보내 주세요. 빠르게 제작해서 페이힙·엣시에 올려드릴게요.",
+    copyBtn: "요청 문구 한 번에 복사하기",
+    copied: "복사 완료! DM에 붙여넣기 하세요",
+    copyFallback: "전체 선택됨 · 복사 누르세요",
+    igBtn: "인스타 DM으로 요청하기",
+    shopBtn: "페이힙 샵 구경하기",
+    etsyBtn: "엣시 샵 구경하기",
+    roles: ["바탕", "카드", "메인", "포인트", "글자"],
+    chips: [
+      "쓸쓸하지만 따뜻한 가을 오후",
+      "비 오는 광안리 새벽",
+      "사막의 노을과 골드",
+      "조용한 아침 말차 라떼",
+      "네온사인 밤거리",
+      "포근한 북유럽 린넨"
+    ],
+    prods: ["굿노트 플래너", "노션 템플릿", "PPT 템플릿", "스티커 팩", "배경화면 세트"]
+  }
+};
+
+const PRESETS = [
+  { keys: ["autumn", "fall", "가을", "낙엽", "따뜻", "warm", "쓸쓸", "lonely"], name: "Warm Autumn Dusk", colors: ["#FAF3EA", "#F0E2D0", "#C46D45", "#6B7B5C", "#2A211B"] },
+  { keys: ["rain", "비", "새벽", "광안리", "ocean", "sea", "바다", "midnight", "밤"], name: "Midnight Harbor Mist", colors: ["#EEF2F5", "#DCE4EC", "#2E5A78", "#C8A96A", "#141D26"] },
+  { keys: ["desert", "dubai", "사막", "노을", "gold", "골드", "sunset", "두바이"], name: "Desert Amber Glow", colors: ["#FCF7EE", "#F3E6D3", "#B8843F", "#7D4E38", "#231B15"] },
+  { keys: ["matcha", "kyoto", "말차", "숲", "forest", "calm", "조용", "아침", "morning"], name: "Quiet Matcha Linen", colors: ["#F6F8F3", "#E7EDE0", "#5C7A5B", "#B99262", "#1D261D"] },
+  { keys: ["neon", "cyber", "네온", "밤거리", "jazz", "재즈"], name: "Velvet Neon Afterhours", colors: ["#161421", "#242038", "#E05A97", "#4CC9F0", "#F5F2FA"] },
+  { keys: ["linen", "nordic", "린넨", "북유럽", "minimal", "포근", "soft"], name: "Soft Nordic Sand", colors: ["#FAF9F6", "#EFECE6", "#8E8375", "#5F7161", "#22211F"] }
+];
+
+function hashStr(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+function hslToHex(h, s, l) {
+  s /= 100; l /= 100;
+  const k = n => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+  return "#" + [f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+function generatePalette(text) {
+  const low = text.toLowerCase();
+  for (const p of PRESETS) {
+    if (p.keys.some(k => low.includes(k))) return { name: p.name, colors: p.colors };
+  }
+  const h = hashStr(text);
+  const baseH = h % 360;
+  const accentH = (baseH + 145 + (h % 45)) % 360;
+  return {
+    name: "Custom Mood Palette",
+    colors: [
+      hslToHex(baseH, 24, 96),
+      hslToHex(baseH, 22, 90),
+      hslToHex(baseH, 46, 46),
+      hslToHex(accentH, 42, 54),
+      hslToHex(baseH, 28, 16)
+    ]
+  };
+}
+
+let lang = localStorage.getItem("mosaic_ct_lang") || "en";
+let mood = localStorage.getItem(STORAGE_KEY) || "Lonely but warm autumn afternoon";
+let prodIdx = 0;
+const $ = id => document.getElementById(id);
+
+function drawPng(pal) {
+  const c = document.createElement("canvas");
+  c.width = 1080; c.height = 680;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = pal.colors[0];
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = pal.colors[4];
+  ctx.font = "bold 40px Georgia, serif";
+  ctx.fillText(pal.name, 56, 86);
+  ctx.font = "22px sans-serif";
+  ctx.globalAlpha = 0.72;
+  ctx.fillText(mood.slice(0, 48), 56, 126);
+  ctx.globalAlpha = 1;
+  const w = 180, gap = 17, startX = 56;
+  pal.colors.forEach((hex, i) => {
+    const x = startX + i * (w + gap);
+    ctx.fillStyle = hex;
+    ctx.fillRect(x, 170, w, 360);
+    ctx.fillStyle = pal.colors[4];
+    ctx.font = "bold 22px monospace";
+    ctx.fillText(hex, x + 28, 575);
+  });
+  ctx.font = "18px sans-serif";
+  ctx.globalAlpha = 0.65;
+  ctx.fillText("MOSAIC ATELIER · MOOD COLOUR TRANSLATOR", 56, 636);
+  $("dl-png").href = c.toDataURL("image/png");
+}
+
+function render() {
+  const t = COPY[lang];
+  $("btn-en").classList.toggle("active", lang === "en");
+  $("btn-ko").classList.toggle("active", lang === "ko");
+  $("h-title").textContent = t.title;
+  $("h-sub").textContent = t.sub;
+  $("mood-input").placeholder = t.ph;
+  $("btn-gen").textContent = t.gen;
+  $("prev-kicker").textContent = t.prevKicker;
+  $("prev-head").textContent = t.prevHead;
+  $("dl-png").textContent = t.dlBtn;
+  $("req-title").textContent = t.reqTitle;
+  $("req-desc").textContent = t.reqDesc;
+  $("btn-copy").textContent = t.copyBtn;
+  $("btn-ig").textContent = t.igBtn;
+  $("btn-shop").textContent = t.shopBtn;
+  $("btn-etsy").textContent = t.etsyBtn;
+
+  const chips = $("chips");
+  chips.innerHTML = "";
+  t.chips.forEach(ch => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = ch;
+    b.onclick = () => { mood = ch; $("mood-input").value = ch; localStorage.setItem(STORAGE_KEY, mood); render(); };
+    chips.appendChild(b);
+  });
+
+  const pal = generatePalette(mood);
+  $("pal-name").textContent = pal.name;
+  $("pal-mood").textContent = `"${mood}"`;
+
+  const sw = $("swatches");
+  sw.innerHTML = "";
+  pal.colors.forEach((hex, i) => {
+    const d = document.createElement("div");
+    d.className = "swatch";
+    d.innerHTML = `<div class="swatch-color" style="background:${hex}"></div><div class="swatch-meta"><span class="swatch-hex">${hex}</span><span class="swatch-role">${t.roles[i]}</span></div>`;
+    sw.appendChild(d);
+  });
+
+  const pb = $("preview-box");
+  pb.style.background = pal.colors[1];
+  pb.style.color = pal.colors[4];
+  $("prev-kicker").style.color = pal.colors[2];
+  const pills = $("prev-pills");
+  pills.innerHTML = `
+    <span class="preview-pill" style="background:${pal.colors[2]};color:${pal.colors[0]}">Primary</span>
+    <span class="preview-pill" style="background:${pal.colors[3]};color:${pal.colors[0]}">Accent</span>
+    <span class="preview-pill" style="background:${pal.colors[0]};color:${pal.colors[4]}">Paper</span>
+  `;
+
+  const pg = $("prod-grid");
+  pg.innerHTML = "";
+  t.prods.forEach((p, idx) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "prod-btn" + (idx === prodIdx ? " active" : "");
+    b.textContent = p;
+    b.onclick = () => { prodIdx = idx; render(); };
+    pg.appendChild(b);
+  });
+
+  $("req-summary").value =
+    `[Mosaic Atelier Custom Request]\nMood: ${mood}\nPalette: ${pal.colors.join(" · ")}\nProduct: ${t.prods[prodIdx]}`;
+
+  drawPng(pal);
+}
+
+$("btn-copy").onclick = () => {
+  const t = COPY[lang];
+  const el = $("req-summary");
+  el.focus();
+  el.select();
+  el.setSelectionRange(0, el.value.length);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) {}
+  $("copy-msg").textContent = ok ? t.copied : t.copyFallback;
+  setTimeout(() => { $("copy-msg").textContent = ""; }, 2600);
+};
+
+$("btn-en").onclick = () => { lang = "en"; localStorage.setItem("mosaic_ct_lang", lang); render(); };
+$("btn-ko").onclick = () => { lang = "ko"; localStorage.setItem("mosaic_ct_lang", lang); render(); };
+$("btn-gen").onclick = () => {
+  const v = $("mood-input").value.trim();
+  if (v) { mood = v; localStorage.setItem(STORAGE_KEY, mood); render(); }
+};
+$("mood-input").addEventListener("keydown", e => { if (e.key === "Enter") $("btn-gen").click(); });
+$("mood-input").value = mood;
+render();
+</script>
+</body>
+</html>
