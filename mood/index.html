@@ -351,9 +351,7 @@
     border-radius: 12px;
   }
   .shop-invite {
-    margin: 13px 0 0;
-    padding-top: 12px;
-    border-top: 1px solid var(--border);
+    margin: 0 0 7px;
     font-size: 12.5px;
     line-height: 1.65;
     color: var(--ink-muted);
@@ -365,8 +363,6 @@
     line-height: 1.6;
     color: var(--ink-muted);
   }
-  .footer-note a { color: var(--gold); text-decoration: none; }
-  .footer-note a:hover { text-decoration: underline; }
   @media (max-width: 440px) {
     .swatches { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
     .swatch-hex { font-size: 9.5px; }
@@ -424,11 +420,11 @@
       <a class="cta-secondary" id="btn-shop" href="https://payhip.com/MosaicAtelier">Visit Payhip Shop</a>
       <a class="cta-tertiary" id="btn-etsy" href="https://mosaicatelierdigital.etsy.com">Visit Etsy Shop</a>
     </div>
-    <p class="shop-invite" id="shop-invite"></p>
   </div>
 
   <footer class="page-footer">
-    <p class="footer-note"><span id="f-note"></span> · <a href="https://payhip.com/MosaicAtelier" target="_blank" rel="noopener">Mosaic Atelier →</a></p>
+    <p class="shop-invite" id="shop-invite"></p>
+    <p class="footer-note" id="f-note"></p>
   </footer>
 </div>
 
@@ -451,7 +447,7 @@ const COPY = {
     igBtn: "DM @mosaicatelier_",
     shopBtn: "Visit Payhip Shop",
     etsyBtn: "Visit Etsy Shop",
-    invite: "Both shops also hold our finished pieces — 2027 planners, journals and digital templates, in palettes made to be kept.",
+    invite: "Ready-made pieces live in both shops — 2027 planners, journals and digital templates, in palettes made to be kept.",
     note: "Saved on this device only. What you type is never sent to a server. Visitor statistics are collected with Google Analytics only.",
     roles: ["Paper", "Card", "Primary", "Accent", "Ink"],
     chips: [
